@@ -15,6 +15,9 @@ DerivedData/
 *.dSYM.zip
 *.dSYM
 
+# VSCode
+.vscode/
+
 # macOS
 .DS_Store
 *.app
