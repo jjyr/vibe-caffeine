@@ -19,6 +19,7 @@ mkdir -p "$APP_BUNDLE/Contents/Resources"
 
 cp "$BUILD_DIR/release/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/"
 ./scripts/generate-info-plist.sh "$APP_BUNDLE/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP_BUNDLE/Contents/Resources/"
 
 # Create release directory
 mkdir -p "$RELEASE_DIR"
