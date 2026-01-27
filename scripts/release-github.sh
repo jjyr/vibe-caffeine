@@ -4,14 +4,12 @@ set -e
 # Usage: ./scripts/release-github.sh
 # Version is read from the 'version' file
 
-APP_NAME="VibeCaffeine"
-BUILD_DIR=".build"
-RELEASE_DIR="release"
 VERSION=$(cat version)
-
+APP_NAME="VibeCaffeine"
+RELEASE_DIR="release"
 TAG="v$VERSION"
 
-echo "=== Building $APP_NAME $TAG ==="
+echo "=== GitHub Release $APP_NAME $TAG ==="
 
 # Check if gh is installed
 if ! command -v gh &> /dev/null; then
@@ -27,36 +25,12 @@ if ! gh auth status &> /dev/null; then
     exit 1
 fi
 
-# Build release
-echo "Building..."
-swift build -c release
+# Build release using release.sh
+./scripts/release.sh
 
-# Create app bundle
-APP_BUNDLE="$BUILD_DIR/$APP_NAME.app"
-rm -rf "$APP_BUNDLE"
-mkdir -p "$APP_BUNDLE/Contents/MacOS"
-mkdir -p "$APP_BUNDLE/Contents/Resources"
-
-cp "$BUILD_DIR/release/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/"
-./scripts/generate-info-plist.sh "$APP_BUNDLE/Contents/Info.plist"
-
-# Create release directory and zip
-mkdir -p "$RELEASE_DIR"
+# Get SHA256 from the built zip
 ZIP_FILE="$RELEASE_DIR/$APP_NAME.app.zip"
-rm -f "$ZIP_FILE"
-
-cd "$BUILD_DIR"
-zip -r "../$ZIP_FILE" "$APP_NAME.app"
-cd ..
-
-# Calculate SHA256
 SHA256=$(shasum -a 256 "$ZIP_FILE" | awk '{print $1}')
-
-echo ""
-echo "=== Package Ready ==="
-echo "Zip: $ZIP_FILE"
-echo "SHA256: $SHA256"
-echo ""
 
 # Create and push tag if it doesn't exist
 if git rev-parse "$TAG" >/dev/null 2>&1; then
