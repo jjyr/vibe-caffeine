@@ -357,48 +357,48 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
 ### Phase 1: 项目基础
 
-- [ ] 创建 Xcode 项目 (macOS App, Swift, AppKit)
-- [ ] 配置 Info.plist (LSUIElement = true)
-- [ ] 实现 SleepManager (IOPMAssertion)
-- [ ] 验证睡眠阻止功能
+- [x] 创建 Xcode 项目 (macOS App, Swift, AppKit)
+- [x] 配置 Info.plist (LSUIElement = true)
+- [x] 实现 SleepManager (IOPMAssertion)
+- [x] 验证睡眠阻止功能
 
 ### Phase 2: 菜单栏 UI
 
-- [ ] 实现 MenuBarManager
-- [ ] 添加 SF Symbols 图标
-- [ ] 实现点击切换逻辑
-- [ ] 添加右键菜单（退出选项）
+- [x] 实现 MenuBarManager
+- [x] 添加 SF Symbols 图标
+- [x] 实现点击切换逻辑
+- [x] 添加右键菜单（退出选项）
 
 ### Phase 3: 文件监控
 
-- [ ] 实现 FileMonitor (DispatchSource)
-- [ ] 实现 AIToolDetector (路径配置)
-- [ ] 实现 AppState (状态管理)
-- [ ] 连接监控与睡眠控制
+- [x] 实现 FileMonitor (DispatchSource)
+- [x] 实现 AIToolDetector (路径配置)
+- [x] 实现 AppState (状态管理)
+- [x] 连接监控与睡眠控制
 
 ### Phase 4: 完善
 
-- [ ] 添加 30 秒超时逻辑
-- [ ] 图标状态更新
-- [ ] 测试各种场景
-- [ ] 优化资源占用
+- [x] 添加 30 秒超时逻辑
+- [x] 图标状态更新
+- [x] 测试各种场景
+- [x] 优化资源占用
 
 ## Acceptance Criteria
 
 ### Functional Requirements
 
-- [ ] 启动后显示菜单栏图标，不显示 Dock 图标
-- [ ] 自动模式：检测到 AI 工具活动时阻止睡眠
-- [ ] 自动模式：30 秒无活动后允许睡眠
-- [ ] 手动模式：强制阻止睡眠
-- [ ] 单击图标切换模式
-- [ ] 图标正确反映当前状态
+- [x] 启动后显示菜单栏图标，不显示 Dock 图标
+- [x] 自动模式：检测到 AI 工具活动时阻止睡眠
+- [x] 自动模式：30 秒无活动后允许睡眠
+- [x] 手动模式：强制阻止睡眠
+- [x] 单击图标切换模式
+- [x] 图标正确反映当前状态
 
 ### Non-Functional Requirements
 
-- [ ] 内存占用 < 20MB
-- [ ] CPU 占用接近 0%（空闲时）
-- [ ] 支持 macOS 13+
+- [x] 内存占用 < 20MB
+- [x] CPU 占用接近 0%（空闲时）
+- [x] 支持 macOS 13+
 
 ## Dependencies
 

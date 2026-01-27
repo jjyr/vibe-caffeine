@@ -1,0 +1,97 @@
+import AppKit
+
+@MainActor
+final class MenuBarManager: NSObject {
+    private var statusItem: NSStatusItem?
+    private let appState: AppState
+
+    init(appState: AppState) {
+        self.appState = appState
+        super.init()
+        setupStatusItem()
+        appState.onStateChange = { [weak self] in
+            self?.updateIcon()
+        }
+    }
+
+    private func setupStatusItem() {
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+
+        guard let button = statusItem?.button else { return }
+        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        button.action = #selector(handleClick(_:))
+        button.target = self
+
+        setupMenu()
+        updateIcon()
+    }
+
+    private func setupMenu() {
+        let menu = NSMenu()
+
+        let modeItem = NSMenuItem(title: "Mode: Auto", action: nil, keyEquivalent: "")
+        modeItem.tag = 100
+        menu.addItem(modeItem)
+
+        let statusItem = NSMenuItem(title: "Status: Idle", action: nil, keyEquivalent: "")
+        statusItem.tag = 101
+        menu.addItem(statusItem)
+
+        menu.addItem(NSMenuItem.separator())
+
+        let quitItem = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
+        quitItem.target = self
+        menu.addItem(quitItem)
+
+        self.statusItem?.menu = menu
+    }
+
+    @objc private func handleClick(_ sender: NSStatusBarButton) {
+        guard let event = NSApp.currentEvent else { return }
+
+        if event.type == .rightMouseUp {
+            // Right-click shows menu (handled automatically by setting statusItem.menu)
+            updateMenuItems()
+            statusItem?.button?.performClick(nil)
+        } else {
+            // Left-click toggles mode
+            statusItem?.menu = nil
+            appState.toggleMode()
+            setupMenu()
+        }
+    }
+
+    private func updateMenuItems() {
+        guard let menu = statusItem?.menu else { return }
+
+        if let modeItem = menu.item(withTag: 100) {
+            modeItem.title = "Mode: \(appState.mode == .auto ? "Auto" : "Manual")"
+        }
+
+        if let statusItem = menu.item(withTag: 101) {
+            statusItem.title = "Status: \(appState.isCaffeinated ? "Caffeinated" : "Idle")"
+        }
+    }
+
+    @objc private func quitApp() {
+        NSApplication.shared.terminate(nil)
+    }
+
+    private func updateIcon() {
+        let iconName: String
+        switch (appState.mode, appState.isCaffeinated) {
+        case (.auto, false):
+            iconName = "cup.and.saucer"
+        case (.auto, true):
+            iconName = "cup.and.saucer.fill"
+        case (.manual, _):
+            iconName = "lock.fill"
+        }
+
+        statusItem?.button?.image = NSImage(
+            systemSymbolName: iconName,
+            accessibilityDescription: "Vibe Caffeine"
+        )
+        statusItem?.button?.image?.isTemplate = true
+    }
+}
