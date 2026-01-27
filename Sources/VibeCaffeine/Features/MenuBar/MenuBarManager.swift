@@ -1,6 +1,5 @@
 import AppKit
 
-@MainActor
 final class MenuBarManager: NSObject {
     private var statusItem: NSStatusItem?
     private let appState: AppState
@@ -18,6 +17,7 @@ final class MenuBarManager: NSObject {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         guard let button = statusItem?.button else { return }
+
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         button.action = #selector(handleClick(_:))
         button.target = self
@@ -78,20 +78,33 @@ final class MenuBarManager: NSObject {
     }
 
     private func updateIcon() {
-        let iconName: String
+        let title: String
         switch (appState.mode, appState.isCaffeinated) {
         case (.auto, false):
-            iconName = "cup.and.saucer"
+            title = "☕️"  // Idle - empty cup
         case (.auto, true):
-            iconName = "cup.and.saucer.fill"
+            title = "☕️"  // Active - will add indicator
         case (.manual, _):
-            iconName = "lock.fill"
+            title = "🔒"  // Manual mode - locked
         }
 
-        statusItem?.button?.image = NSImage(
-            systemSymbolName: iconName,
-            accessibilityDescription: "Vibe Caffeine"
-        )
-        statusItem?.button?.image?.isTemplate = true
+        statusItem?.button?.title = title
+
+        // Try SF Symbols as image (works better on some systems)
+        let symbolName: String
+        switch (appState.mode, appState.isCaffeinated) {
+        case (.auto, false):
+            symbolName = "cup.and.saucer"
+        case (.auto, true):
+            symbolName = "cup.and.saucer.fill"
+        case (.manual, _):
+            symbolName = "lock.fill"
+        }
+
+        if let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "Vibe Caffeine") {
+            image.isTemplate = true
+            statusItem?.button?.image = image
+            statusItem?.button?.title = ""  // Clear text if image works
+        }
     }
 }

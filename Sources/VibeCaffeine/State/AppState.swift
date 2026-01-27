@@ -5,10 +5,9 @@ enum AppMode: String {
     case manual = "manual"
 }
 
-@MainActor
-final class AppState: ObservableObject {
-    @Published private(set) var mode: AppMode = .auto
-    @Published private(set) var isCaffeinated: Bool = false
+final class AppState {
+    private(set) var mode: AppMode = .auto
+    private(set) var isCaffeinated: Bool = false
 
     private let sleepManager = SleepManager()
     private let fileMonitor = FileMonitor()
@@ -23,7 +22,7 @@ final class AppState: ObservableObject {
 
     private func setupFileMonitor() {
         fileMonitor.onActivity = { [weak self] in
-            Task { @MainActor in
+            DispatchQueue.main.async {
                 self?.handleActivity()
             }
         }
@@ -42,7 +41,7 @@ final class AppState: ObservableObject {
     private func resetIdleTimer() {
         idleTimer?.invalidate()
         idleTimer = Timer.scheduledTimer(withTimeInterval: idleTimeout, repeats: false) { [weak self] _ in
-            Task { @MainActor in
+            DispatchQueue.main.async {
                 self?.deactivateIfAuto()
             }
         }
