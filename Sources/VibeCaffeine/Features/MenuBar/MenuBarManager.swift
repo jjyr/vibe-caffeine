@@ -1,8 +1,28 @@
 import AppKit
 
-final class MenuBarManager: NSObject {
+final class MenuBarManager: NSObject, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private let appState: AppState
+    private lazy var menu: NSMenu = {
+        let menu = NSMenu()
+        menu.delegate = self
+
+        let modeItem = NSMenuItem(title: "Mode: Auto", action: nil, keyEquivalent: "")
+        modeItem.tag = 100
+        menu.addItem(modeItem)
+
+        let statusItem = NSMenuItem(title: "Status: Idle", action: nil, keyEquivalent: "")
+        statusItem.tag = 101
+        menu.addItem(statusItem)
+
+        menu.addItem(NSMenuItem.separator())
+
+        let quitItem = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
+        quitItem.target = self
+        menu.addItem(quitItem)
+
+        return menu
+    }()
 
     init(appState: AppState) {
         self.appState = appState
@@ -22,48 +42,38 @@ final class MenuBarManager: NSObject {
         button.action = #selector(handleClick(_:))
         button.target = self
 
-        setupMenu()
+        // Don't set menu here - we'll show it manually on right-click
         updateIcon()
-    }
-
-    private func setupMenu() {
-        let menu = NSMenu()
-
-        let modeItem = NSMenuItem(title: "Mode: Auto", action: nil, keyEquivalent: "")
-        modeItem.tag = 100
-        menu.addItem(modeItem)
-
-        let statusItem = NSMenuItem(title: "Status: Idle", action: nil, keyEquivalent: "")
-        statusItem.tag = 101
-        menu.addItem(statusItem)
-
-        menu.addItem(NSMenuItem.separator())
-
-        let quitItem = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
-        quitItem.target = self
-        menu.addItem(quitItem)
-
-        self.statusItem?.menu = menu
     }
 
     @objc private func handleClick(_ sender: NSStatusBarButton) {
         guard let event = NSApp.currentEvent else { return }
 
         if event.type == .rightMouseUp {
-            // Right-click shows menu (handled automatically by setting statusItem.menu)
-            updateMenuItems()
-            statusItem?.button?.performClick(nil)
+            // Right-click: show menu
+            showMenu()
         } else {
-            // Left-click toggles mode
-            statusItem?.menu = nil
+            // Left-click: toggle mode
             appState.toggleMode()
-            setupMenu()
         }
     }
 
-    private func updateMenuItems() {
-        guard let menu = statusItem?.menu else { return }
+    private func showMenu() {
+        updateMenuItems()
+        statusItem?.menu = menu
+        statusItem?.button?.performClick(nil)
+        // Clear menu after it closes so left-click works again
+        DispatchQueue.main.async {
+            self.statusItem?.menu = nil
+        }
+    }
 
+    func menuDidClose(_ menu: NSMenu) {
+        // Ensure menu is cleared when closed
+        statusItem?.menu = nil
+    }
+
+    private func updateMenuItems() {
         if let modeItem = menu.item(withTag: 100) {
             modeItem.title = "Mode: \(appState.mode == .auto ? "Auto" : "Manual")"
         }
