@@ -18,6 +18,7 @@ release:
 	@mkdir -p "$(APP_BUNDLE)/Contents/Resources"
 	@cp "$(RELEASE_DIR)/$(APP_NAME)" "$(APP_BUNDLE)/Contents/MacOS/"
 	@./scripts/generate-info-plist.sh "$(APP_BUNDLE)/Contents/Info.plist"
+	@cp Resources/AppIcon.icns "$(APP_BUNDLE)/Contents/Resources/"
 	@echo "Built $(APP_BUNDLE) (v$(VERSION))"
 
 # Clean build artifacts
