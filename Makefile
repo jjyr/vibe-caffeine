@@ -5,6 +5,7 @@ BUILD_DIR = .build
 RELEASE_DIR = $(BUILD_DIR)/release
 APP_BUNDLE = $(BUILD_DIR)/$(APP_NAME).app
 INSTALL_DIR = /Applications
+VERSION = $(shell cat version)
 
 # Build in debug mode
 build:
@@ -16,8 +17,8 @@ release:
 	@mkdir -p "$(APP_BUNDLE)/Contents/MacOS"
 	@mkdir -p "$(APP_BUNDLE)/Contents/Resources"
 	@cp "$(RELEASE_DIR)/$(APP_NAME)" "$(APP_BUNDLE)/Contents/MacOS/"
-	@cp "Resources/Info.plist" "$(APP_BUNDLE)/Contents/"
-	@echo "Built $(APP_BUNDLE)"
+	@./scripts/generate-info-plist.sh "$(APP_BUNDLE)/Contents/Info.plist"
+	@echo "Built $(APP_BUNDLE) (v$(VERSION))"
 
 # Clean build artifacts
 clean:

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-VERSION=${1:-"0.1.0"}
+VERSION=$(cat version)
 APP_NAME="VibeCaffeine"
 BUILD_DIR=".build"
 RELEASE_DIR="release"
@@ -18,11 +18,7 @@ mkdir -p "$APP_BUNDLE/Contents/MacOS"
 mkdir -p "$APP_BUNDLE/Contents/Resources"
 
 cp "$BUILD_DIR/release/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/"
-cp "Resources/Info.plist" "$APP_BUNDLE/Contents/"
-
-# Update version in Info.plist
-/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" "$APP_BUNDLE/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$APP_BUNDLE/Contents/Info.plist"
+./scripts/generate-info-plist.sh "$APP_BUNDLE/Contents/Info.plist"
 
 # Create release directory
 mkdir -p "$RELEASE_DIR"

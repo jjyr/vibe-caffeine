@@ -27,14 +27,8 @@ jobs:
           APP_BUNDLE=".build/VibeCaffeine.app"
           mkdir -p "$APP_BUNDLE/Contents/MacOS"
           mkdir -p "$APP_BUNDLE/Contents/Resources"
-
           cp .build/release/VibeCaffeine "$APP_BUNDLE/Contents/MacOS/"
-          cp Resources/Info.plist "$APP_BUNDLE/Contents/"
-
-          # Update version from tag
-          VERSION=${GITHUB_REF#refs/tags/v}
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" "$APP_BUNDLE/Contents/Info.plist"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$APP_BUNDLE/Contents/Info.plist"
+          ./scripts/generate-info-plist.sh "$APP_BUNDLE/Contents/Info.plist"
 
       - name: Create ZIP
         run: |

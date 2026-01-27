@@ -1,19 +1,13 @@
 #!/bin/bash
 set -e
 
-# Usage: ./scripts/release-github.sh [version]
-# Example: ./scripts/release-github.sh 0.1.0
+# Usage: ./scripts/release-github.sh
+# Version is read from the 'version' file
 
-VERSION=${1:-}
 APP_NAME="VibeCaffeine"
 BUILD_DIR=".build"
 RELEASE_DIR="release"
-
-if [ -z "$VERSION" ]; then
-    echo "Usage: $0 <version>"
-    echo "Example: $0 0.1.0"
-    exit 1
-fi
+VERSION=$(cat version)
 
 TAG="v$VERSION"
 
@@ -44,11 +38,7 @@ mkdir -p "$APP_BUNDLE/Contents/MacOS"
 mkdir -p "$APP_BUNDLE/Contents/Resources"
 
 cp "$BUILD_DIR/release/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/"
-cp "Resources/Info.plist" "$APP_BUNDLE/Contents/"
-
-# Update version in Info.plist
-/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" "$APP_BUNDLE/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$APP_BUNDLE/Contents/Info.plist"
+./scripts/generate-info-plist.sh "$APP_BUNDLE/Contents/Info.plist"
 
 # Create release directory and zip
 mkdir -p "$RELEASE_DIR"
