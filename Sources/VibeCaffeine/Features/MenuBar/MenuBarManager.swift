@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 
 final class MenuBarManager: NSObject, NSMenuDelegate {
     private var statusItem: NSStatusItem?
@@ -14,6 +15,13 @@ final class MenuBarManager: NSObject, NSMenuDelegate {
         let statusItem = NSMenuItem(title: "Status: Idle", action: nil, keyEquivalent: "")
         statusItem.tag = 101
         menu.addItem(statusItem)
+
+        menu.addItem(NSMenuItem.separator())
+
+        let launchItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+        launchItem.target = self
+        launchItem.tag = 102
+        menu.addItem(launchItem)
 
         menu.addItem(NSMenuItem.separator())
 
@@ -80,6 +88,28 @@ final class MenuBarManager: NSObject, NSMenuDelegate {
 
         if let statusItem = menu.item(withTag: 101) {
             statusItem.title = "Status: \(appState.isCaffeinated ? "Caffeinated" : "Idle")"
+        }
+
+        if let launchItem = menu.item(withTag: 102) {
+            launchItem.state = isLaunchAtLoginEnabled ? .on : .off
+        }
+    }
+
+    // MARK: - Launch at Login
+
+    private var isLaunchAtLoginEnabled: Bool {
+        SMAppService.mainApp.status == .enabled
+    }
+
+    @objc private func toggleLaunchAtLogin() {
+        do {
+            if isLaunchAtLoginEnabled {
+                try SMAppService.mainApp.unregister()
+            } else {
+                try SMAppService.mainApp.register()
+            }
+        } catch {
+            print("[MenuBarManager] Failed to toggle launch at login: \(error)")
         }
     }
 
