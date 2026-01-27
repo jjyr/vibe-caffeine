@@ -1,8 +1,4 @@
-# Vibe Caffeine
-
-☕️ A macOS menu bar app that automatically prevents your Mac from sleeping while AI coding tools are working.
-
-## Overview
+# Vibe Caffeine ☕
 
 Vibe Caffeine keeps your Mac awake while AI coding tools (Claude Code, Codex, OpenCode) are working. No more interrupted tasks due to system sleep.
 
@@ -10,9 +6,9 @@ The app runs in your menu bar with a simple icon:
 
 | Icon | Meaning |
 |:----:|---------|
-| 🍵 | **Auto mode, idle** — No AI tools are working |
-| ☕️ | **Auto mode, active** — AI tool is working, sleep prevented |
-| 🔒 | **Manual mode** — Sleep prevention forced on |
+| 🍵 | **idle** — No AI tools are working, Mac can sleep |
+| ☕️ | **active** — AI tool is working, sleep prevented |
+| 🔒 | **manual** — Manually force Mac awake |
 
 **Left-click** the icon to switch between Auto and Manual modes.
 
