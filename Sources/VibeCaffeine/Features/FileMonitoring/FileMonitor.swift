@@ -1,47 +1,71 @@
 import Foundation
+import CoreServices
 
 final class FileMonitor {
-    private var sources: [DispatchSourceFileSystemObject] = []
-    private var fileDescriptors: [CInt] = []
+    private var stream: FSEventStreamRef?
     private let queue = DispatchQueue(label: "com.vibe-caffeine.FileMonitor")
 
     var onActivity: (() -> Void)?
+    var debugLogging = false
 
     func watch(directories: [URL]) {
-        for url in directories {
-            guard let fd = openDirectory(url) else { continue }
-            fileDescriptors.append(fd)
+        let paths = directories.map { $0.path } as CFArray
 
-            let source = DispatchSource.makeFileSystemObjectSource(
-                fileDescriptor: fd,
-                eventMask: [.write, .extend],
-                queue: queue
-            )
+        if debugLogging {
+            print("[FileMonitor] Watching paths: \(directories.map { $0.path })")
+        }
 
-            source.setEventHandler { [weak self] in
-                DispatchQueue.main.async {
-                    self?.onActivity?()
-                }
+        var context = FSEventStreamContext(
+            version: 0,
+            info: Unmanaged.passUnretained(self).toOpaque(),
+            retain: nil,
+            release: nil,
+            copyDescription: nil
+        )
+
+        let callback: FSEventStreamCallback = { (
+            stream, contextInfo, numEvents, eventPaths, eventFlags, eventIds
+        ) in
+            guard let contextInfo = contextInfo else { return }
+            let monitor = Unmanaged<FileMonitor>.fromOpaque(contextInfo).takeUnretainedValue()
+
+            let paths = Unmanaged<CFArray>.fromOpaque(eventPaths).takeUnretainedValue() as! [String]
+
+            if monitor.debugLogging {
+                print("[FileMonitor] Detected \(numEvents) events in: \(paths)")
             }
 
-            source.setCancelHandler {
-                close(fd)
+            DispatchQueue.main.async {
+                monitor.onActivity?()
             }
+        }
 
-            source.resume()
-            sources.append(source)
+        stream = FSEventStreamCreate(
+            nil,
+            callback,
+            &context,
+            paths,
+            FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
+            1.0,  // 1 second latency
+            FSEventStreamCreateFlags(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagUseCFTypes)
+        )
+
+        if let stream = stream {
+            FSEventStreamSetDispatchQueue(stream, queue)
+            FSEventStreamStart(stream)
+            if debugLogging {
+                print("[FileMonitor] FSEventStream started")
+            }
         }
     }
 
-    private func openDirectory(_ url: URL) -> CInt? {
-        let fd = open(url.path, O_EVTONLY)
-        return fd != -1 ? fd : nil
-    }
-
     func stop() {
-        sources.forEach { $0.cancel() }
-        sources.removeAll()
-        fileDescriptors.removeAll()
+        if let stream = stream {
+            FSEventStreamStop(stream)
+            FSEventStreamInvalidate(stream)
+            FSEventStreamRelease(stream)
+            self.stream = nil
+        }
     }
 
     deinit { stop() }

@@ -16,11 +16,20 @@ final class AppState {
 
     var onStateChange: (() -> Void)?
 
+    private let debugMode: Bool
+
     init() {
+        debugMode = ProcessInfo.processInfo.environment["VIBE_DEBUG"] != nil
         setupFileMonitor()
+
+        if debugMode {
+            print("[AppState] Debug mode enabled")
+            print("[AppState] Monitored paths: \(AIToolDetector.monitoredPaths.map { $0.path })")
+        }
     }
 
     private func setupFileMonitor() {
+        fileMonitor.debugLogging = debugMode
         fileMonitor.onActivity = { [weak self] in
             DispatchQueue.main.async {
                 self?.handleActivity()
@@ -30,6 +39,10 @@ final class AppState {
     }
 
     private func handleActivity() {
+        if debugMode {
+            print("[AppState] Activity detected! mode=\(mode), isCaffeinated=\(isCaffeinated)")
+        }
+
         guard mode == .auto else { return }
 
         if !isCaffeinated {
