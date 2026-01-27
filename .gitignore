@@ -24,6 +24,7 @@ DerivedData/
 
 # Build artifacts
 build/
+release/
 
 # Generated Info.plist
 Resources/Info.plist
