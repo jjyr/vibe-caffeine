@@ -15,11 +15,21 @@ final class AIToolDetectorTests: XCTestCase {
         )
     }
 
+    func testCandidatePathsIncludeCursorChats() throws {
+        let paths = AIToolDetector.candidatePaths(for: testHome)
+        XCTAssertTrue(
+            paths.contains(testHome.appendingPathComponent(".cursor/chats")),
+            "Cursor CLI chat session directory should be monitored"
+        )
+    }
+
     func testCandidatePathsIncludeAllKnownTools() throws {
         let paths = AIToolDetector.candidatePaths(for: testHome)
         XCTAssertTrue(paths.contains(testHome.appendingPathComponent(".claude/projects")))
         XCTAssertTrue(paths.contains(testHome.appendingPathComponent(".codex/sessions")))
         XCTAssertTrue(paths.contains(testHome.appendingPathComponent(".local/share/opencode/log")))
-        XCTAssertEqual(paths.count, 4)
+        XCTAssertTrue(paths.contains(testHome.appendingPathComponent(".pi/agent/sessions")))
+        XCTAssertTrue(paths.contains(testHome.appendingPathComponent(".cursor/chats")))
+        XCTAssertEqual(paths.count, 5)
     }
 }

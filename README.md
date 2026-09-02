@@ -1,6 +1,6 @@
 # Vibe Caffeine ☕
 
-Vibe Caffeine keeps your Mac awake while AI coding tools (Claude Code, Codex, OpenCode, pi) are working. No more interrupted tasks due to system sleep.
+Vibe Caffeine keeps your Mac awake while AI coding tools (Claude Code, Codex, OpenCode, pi, Cursor CLI) are working. No more interrupted tasks due to system sleep.
 
 The app runs in your menu bar with a simple icon:
 

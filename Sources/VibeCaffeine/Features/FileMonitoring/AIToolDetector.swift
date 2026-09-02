@@ -19,7 +19,9 @@ struct AIToolDetector {
             // OpenCode log files
             home.appendingPathComponent(".local/share/opencode/log"),
             // pi session files
-            home.appendingPathComponent(".pi/agent/sessions")
+            home.appendingPathComponent(".pi/agent/sessions"),
+            // Cursor CLI (cursor-agent) chat session files
+            home.appendingPathComponent(".cursor/chats")
         ]
     }
 }
